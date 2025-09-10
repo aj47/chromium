@@ -1,0 +1,28 @@
+diff --git a/ui/base/cocoa/appkit_utils.mm b/ui/base/cocoa/appkit_utils.mm
+index db406349c8c39..6638daef218b6 100644
+--- a/ui/base/cocoa/appkit_utils.mm
++++ b/ui/base/cocoa/appkit_utils.mm
+@@ -40,14 +40,17 @@ bool IsActiveApplication() {
+ }
+ 
+ bool PasteMightBlockWithPrivacyAlert() {
++#if defined(NSPasteboardAccessBehaviorDefault) && defined(NSPasteboardAccessBehaviorAsk)
+   if (@available(macOS 15.4, *)) {
+-    NSPasteboardAccessBehavior behavior =
+-        NSPasteboard.generalPasteboard.accessBehavior;
+-    return behavior == NSPasteboardAccessBehaviorDefault ||
+-           behavior == NSPasteboardAccessBehaviorAsk;
+-  } else {
+-    return false;
++    NSPasteboard* pb = NSPasteboard.generalPasteboard;
++    if ([pb respondsToSelector:@selector(accessBehavior)]) {
++      NSInteger behavior = (NSInteger)[pb accessBehavior];
++      return behavior == (NSInteger)NSPasteboardAccessBehaviorDefault ||
++             behavior == (NSInteger)NSPasteboardAccessBehaviorAsk;
++    }
+   }
++#endif
++  return false;
+ }
+ 
+ UTType* UTTypeForServicesType(NSString* type) {
